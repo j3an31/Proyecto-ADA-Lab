@@ -201,7 +201,7 @@ También se verificó la prueba rápida de Fase 2 (`python tests/test_phase2.py`
 - `Delta RSS proceso (ru_maxrss, Linux)`: es una referencia del pico RSS del proceso; puede no disminuir aunque se libere memoria (el allocator puede retenerla), por lo que **no aísla perfectamente** la memoria por caso.
 - Las mediciones son locales y reproducibles (semilla fija), pero dependen del hardware y la carga del equipo.
 
-## 7. Limitaciones conocidas (cierre de entrega)
+## 7. Limitaciones conocidas
 
 - Dataset estático y curado (20 paraderos, 6 líneas); no representa toda la red real del SIT Arequipa.
 - Tiempos, esperas, penalizaciones y caminatas son estimaciones del JSON (no telemetría, no tráfico en vivo, no GPS).
