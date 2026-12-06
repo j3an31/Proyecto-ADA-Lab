@@ -58,57 +58,53 @@ Aplicación web local para planificación de rutas de transporte público urbano
 
 ## 3. Estructuras de datos y algoritmos (enfoque ADA)
 
-Esta sección describe las estructuras implementadas/usadas en el núcleo (`src/`) y su rol en la solución.
+Esta sección separa explícitamente las **estructuras de datos** y los **algoritmos** implementados/usados en el núcleo (`src/`), con sus roles reales en la solución.
 
-### 3.1 Grafo dirigido ponderado mediante listas de adyacencia (`src/graph.py`)
-- **Representación:** grafo dirigido ponderado con `adjacency: Dict[str, List[Edge]]`.
-- **Vértices (paraderos):** almacenados en `Graph.stops` (diccionario indexado por `id`) con atributos como `id`, `nombre`, `sector`, `lat/lng` y marca `es_frontera`.
-- **Aristas (tramos):** cada `Edge` representa un tramo dirigido entre paraderos consecutivos con `origen`, `destino`, `line_id`, `edge_type` (`bus`/`caminata`), `distance_km` y peso temporal `travel_time_min` según franja (`hora_valle` / `hora_punta`).
-- **Rol:** modela la red de transporte como estructura base para explorar vecinos en tiempo proporcional al grado del nodo y para aplicar algoritmos de camino mínimo.
+### 3.1 Estructuras de datos
+
+#### Grafo dirigido ponderado mediante listas de adyacencia (`src/graph.py`)
+- **Representación:** `adjacency: Dict[str, List[Edge]]` (grafo dirigido ponderado con listas de adyacencia).
+- **Vértices (paraderos):** almacenados en `Graph.stops` (diccionario indexado por `id`) con atributos `id`, `nombre`, `sector`, `lat/lng` y `es_frontera`.
+- **Aristas (tramos):** cada `Edge` representa un tramo dirigido entre paraderos consecutivos con `origen`, `destino`, `line_id`, `edge_type` (`'bus'`/`'caminata'`), `distance_km` y `travel_time_min` según franja (`hora_valle` / `hora_punta`).
 - **Carga/validación:** `Graph.from_json(...)` construye la adyacencia y valida referencias (paraderos, líneas, fronteras, tipos y tiempos no negativos).
+- **Rol:** modela la red para explorar vecinos en función del grado del nodo y soportar la búsqueda de caminos mínimos.
 
-### 3.2 Cola de prioridad / montículo binario mínimo (`src/min_heap.py`)
-- **Implementación:** clase propia `MinHeap` (envoltura explícita sobre `heapq`) con operaciones `push`, `pop`, `peek`, `is_empty`.
-- **Estructura interna:** tuplas `(prioridad, contador, item)` para mantener orden por menor costo y desempate estable, evitando comparaciones inválidas entre objetos complejos.
-- **Complejidad:** inserción/extracción del mínimo en `O(log n)`; consulta del mínimo en `O(1)`.
-- **Rol en algoritmos:** extrae eficientemente el siguiente estado/vértice de menor costo acumulado en Dijkstra (`src/dijkstra.py`) y en la relajación de estados de rutas con transbordos (`src/dp_rutas.py`).
+#### Cola de prioridad / Montículo binario mínimo (`src/min_heap.py`)
+- **Implementación:** clase propia `MinHeap` sobre `heapq` con operaciones `push`, `pop`, `peek`, `is_empty`.
+- **Estructura interna:** tuplas `(prioridad, contador, item)` para mantener orden por menor costo y desempate estable (evita comparaciones inválidas entre objetos complejos).
+- **Complejidad:** inserción/extracción en $O(\log n)$ y consulta del mínimo en $O(1)$.
+- **Rol:** extrae eficientemente el siguiente estado/vértice de menor costo acumulado en Dijkstra y en la relajación de estados con transbordos.
 
-### 3.3 Tablas hash / diccionarios de estados y predecesores (`src/dijkstra.py`, `src/dp_rutas.py`, `src/sector_partition.py`)
-- **Uso de diccionarios (hash tables):**
-  - `distances` y `predecessor_edge` en Dijkstra para costos mínimos y reconstrucción de camino.
-  - `best_cost: Dict[StateKey, float]` y `prev: Dict[StateKey, Prev]` en DP para el mejor costo por estado y reconstrucción de itinerario.
-  - `stop_to_sector` y agrupación de sectores en la partición sectorial.
-- **Complejidad:** acceso/actualización promedio `O(1)` por consulta de estado.
-- **Rol:** indexación rápida de estados, control de relajaciones y reconstrucción eficiente de rutas.
+#### Tablas hash / Diccionarios de estados y predecesores (`src/dijkstra.py`, `src/dp_rutas.py`, `src/sector_partition.py`)
+- **Dijkstra:** diccionarios `distances` y `predecessor_edge` para costos mínimos y reconstrucción de camino.
+- **DP por transbordos:** `best_cost: Dict[StateKey, float]` y `prev: Dict[StateKey, Prev]` para el mejor costo por estado y reconstrucción de itinerario.
+- **Partición sectorial:** `stop_to_sector` y estructuras de agrupación por sector.
+- **Complejidad/rol:** acceso y actualización promedio $O(1)$ para indexación rápida de estados, relajaciones y reconstrucción eficiente.
 
-### 3.4 Partición sectorial / Divide y vencerás (`src/sector_partition.py`)
-- **Estrategia:** divide la red urbana en **4 sectores** (`Norte`, `Oeste/Centro`, `Sur`, `Este`) y clasifica nodos/aristas por sector.
-- **Nodos frontera:** identifica fronteras declaradas en el dataset y también fronteras funcionales por conexiones inter-sector.
-- **Rol:** estructura la consulta por zonas y permite acotar el trabajo a sectores relevantes (origen, destino y conectores) para la búsqueda local.
-- **Aporte ADA:** aplica la idea de *divide y vencerás* al descomponer el problema global en subproblemas sobre subgrafos/zonas.
+### 3.2 Algoritmos
 
-### 3.5 Búsqueda de caminos mínimos y Programación Dinámica acotada por transbordos (`src/dijkstra.py`, `src/dp_rutas.py`)
-- **Dijkstra (`src/dijkstra.py`):** calcula caminos de menor tiempo con pesos no negativos (según franja), usando `MinHeap` y soporte de `allowed_nodes` para búsqueda acotada por sector/subgrafo.
-- **DP/búsqueda acotada por transbordos (`src/dp_rutas.py`):** modela estados como `(nodo, linea_actual, transbordos_usados)` (`StateKey`) y relaja costos mínimos sobre el grafo de estados (Dijkstra sobre estados / DP por capas de recurso de transbordos).
-- **Restricción:** respeta `0 <= K <= 3` transbordos.
-- **Reglas de costo modeladas:**
-  - suma tiempo estimado del tramo según franja (`hora_valle`/`hora_punta`),
-  - aplica penalización de espera al iniciar viaje en bus,
-  - aplica penalización por cambio de línea de bus a bus y contabiliza `+1` transbordo,
-  - caminar no crea transbordo de bus; si luego se toma otro bus, el cambio sí cuenta.
-- **Reconstrucción:** obtiene itinerarios (paradas, pasos, tiempos, transbordos, caminata/espera/penalizaciones) y descarta reconstrucciones inválidas (por ejemplo, ciclos).
+#### Partición sectorial / Divide y vencerás (`src/sector_partition.py`)
+- **Estrategia:** división de la red urbana en 4 sectores (`Norte`, `Oeste/Centro`, `Sur`, `Este`) y clasificación de nodos/aristas por sector.
+- **Nodos frontera:** detección de fronteras declaradas en el dataset y fronteras funcionales por conexiones inter-sector.
+- **Rol:** acota subproblemas por zonas y permite estructurar búsquedas sobre sectores/subgrafos relevantes.
 
-### 3.6 Ordenamiento estable por mezcla (`src/mergesort.py`)
-- **Implementación:** `mergesort` propio (recursivo, divide y mezcla) con función auxiliar `_merge`.
-- **Estabilidad:** ante empate de clave, conserva el orden previo (`<=` al mezclar).
-- **Complejidad:** `O(m log m)` en tiempo, `O(m)` en espacio adicional (mezcla de listas), para `m` rutas candidatas.
-- **Rol:** ordena rutas candidatas según criterio del usuario:
-  - `tiempo`: menor tiempo total, luego menos transbordos, luego menos caminata, luego menos paradas;
-  - `transbordos`: menos transbordos, luego menor tiempo total, luego menos caminata, luego menos paradas.
+#### Camino mínimo con Dijkstra (`src/dijkstra.py`)
+- **Método:** cálculo de caminos de menor tiempo con pesos no negativos según franja (`hora_valle` / `hora_punta`).
+- **Soporte técnico:** usa `MinHeap` para extraer el mínimo y `allowed_nodes` para búsquedas acotadas por sector/subgrafo.
+- **Rol:** base de menor costo para rutas/costos locales dentro del modelo de pesos del proyecto.
 
-### 3.7 Influencia de franja horaria y límite `K` en el modelo
-- **Franja (`hora_valle` / `hora_punta`):** cambia los pesos temporales de los tramos y las penalizaciones de espera/transbordo configuradas en el dataset.
-- **Límite `K` (`0..3`):** restringe las transiciones válidas en la DP de estados; si no existe ruta dentro del límite, el sistema responde de forma controlada con mensaje y sugerencia (subir `K` hasta 3 o cambiar paraderos).
+#### Programación Dinámica / Búsqueda acotada por transbordos (`src/dp_rutas.py`)
+- **Modelo de estados:** exploración sobre estados `(nodo, linea_actual, transbordos_usados)` (`StateKey`), equivalente a Dijkstra sobre grafo de estados / DP por capas de recurso de transbordos.
+- **Restricción:** respeta $0 \le K \le 3$ transbordos.
+- **Reglas de costo:** aplica tiempos por franja, penalización de espera al iniciar viaje en bus y penalización por cambio de línea de bus a bus (suma `+1` transbordo). Caminar no crea transbordo de bus; si luego se toma otro bus, el cambio sí cuenta.
+- **Reconstrucción:** genera itinerarios (paradas, pasos, tiempos, transbordos, caminata/espera/penalizaciones) y descarta reconstrucciones inválidas (p. ej., ciclos).
+
+#### Ordenamiento estable por mezcla (`src/mergesort.py`)
+- **Método:** `mergesort` propio (divide y mezcla) con `_merge` estable (ante empate conserva orden previo).
+- **Complejidad:** $O(m \log m)$ en tiempo y $O(m)$ en espacio adicional para `m` rutas candidatas.
+- **Rol:** ordena rutas candidatas según el criterio seleccionado (`tiempo` o `transbordos`), con desempates definidos por el proyecto.
+
+**Influencia de franja y `K` (modelo):** `hora_valle`/`hora_punta` cambian pesos de tramos y penalizaciones; `K` limita transiciones válidas en la DP y, si no hay ruta, la respuesta es controlada con sugerencia de subir `K` (hasta 3) o cambiar paraderos.
 
 ## 4. API local y frontend
 
