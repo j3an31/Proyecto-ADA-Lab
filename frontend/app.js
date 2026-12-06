@@ -50,6 +50,14 @@
     els.mapOverlay = document.getElementById('mapOverlay');
     els.mapOverlayText = document.getElementById('mapOverlayText');
     els.metaBadge = document.getElementById('metaBadge');
+    els.metaBadgeWrap = document.getElementById('metaBadgeWrap');
+    els.metaBadgeBtn = document.getElementById('metaBadgeBtn');
+    els.datasetPanel = document.getElementById('datasetPanel');
+    els.datasetPanelChip = document.getElementById('datasetPanelChip');
+    els.paraderosListPanel = document.getElementById('paraderosListPanel');
+    els.lineasListPanel = document.getElementById('lineasListPanel');
+    els.paraderosCount = document.getElementById('paraderosCount');
+    els.lineasCount = document.getElementById('lineasCount');
     els.statusPill = document.getElementById('statusPill');
     els.messageArea = document.getElementById('messageArea');
     els.resultsLead = document.getElementById('resultsLead');
@@ -66,20 +74,68 @@
 
     els.origenSelect.addEventListener('change', () => {
       state.selected.origen = els.origenSelect.value;
-      syncSelectionUI();
+      syncSelectionUI({ focus: 'origen' });
     });
     els.destinoSelect.addEventListener('change', () => {
       state.selected.destino = els.destinoSelect.value;
-      syncSelectionUI();
+      syncSelectionUI({ focus: 'destino' });
     });
 
     els.pickOriginBtn.addEventListener('click', () => togglePickMode('origen'));
     els.pickDestinoBtn.addEventListener('click', () => togglePickMode('destino'));
 
+    setupDatasetPanel();
+
     // Permite cancelar modo selección con Escape.
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.pickMode) setPickMode(null);
+      if (e.key === 'Escape') closeDatasetPanel();
     });
+  }
+
+  function setupDatasetPanel() {
+    if (!els.metaBadgeWrap || !els.metaBadgeBtn || !els.datasetPanel) return;
+    let closeTimer = null;
+
+    const open = () => {
+      clearTimeout(closeTimer);
+      els.metaBadgeWrap.classList.add('open');
+      els.metaBadgeBtn.setAttribute('aria-expanded', 'true');
+      els.datasetPanel.setAttribute('aria-hidden', 'false');
+    };
+    const close = () => {
+      clearTimeout(closeTimer);
+      els.metaBadgeWrap.classList.remove('open');
+      els.metaBadgeBtn.setAttribute('aria-expanded', 'false');
+      els.datasetPanel.setAttribute('aria-hidden', 'true');
+    };
+    const scheduleClose = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(close, 180);
+    };
+
+    els.metaBadgeWrap.addEventListener('mouseenter', open);
+    els.metaBadgeWrap.addEventListener('mouseleave', scheduleClose);
+    els.metaBadgeBtn.addEventListener('focus', open);
+    els.metaBadgeWrap.addEventListener('focusout', (e) => {
+      if (!els.metaBadgeWrap.contains(e.relatedTarget)) scheduleClose();
+    });
+    els.metaBadgeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (els.metaBadgeWrap.classList.contains('open')) close(); else open();
+    });
+    els.datasetPanel.addEventListener('mouseenter', open);
+    els.datasetPanel.addEventListener('mouseleave', scheduleClose);
+    document.addEventListener('click', (e) => {
+      if (!els.metaBadgeWrap.contains(e.target)) close();
+    });
+
+    window.__aqpCloseDatasetPanel = close;
+  }
+
+  function closeDatasetPanel() {
+    if (typeof window.__aqpCloseDatasetPanel === 'function') window.__aqpCloseDatasetPanel();
   }
 
   function initMap() {
@@ -116,6 +172,7 @@
       const n = state.paraderos.length;
       const l = (data.lineas || []).length;
       els.metaBadge.textContent = `${n} paraderos · ${l} líneas`;
+      renderDatasetPanel(data);
       setMapOverlay(false);
       setStatus('idle', 'Listo');
       showMessage('info', 'Selecciona origen y destino', 'Puedes elegirlos en la lista o haciendo clic en los paraderos del mapa. Los tiempos son estimados (sin GPS ni datos en vivo).');
@@ -125,6 +182,49 @@
       setMapOverlay(true, 'No se pudieron cargar los paraderos.');
       setStatus('error', 'Error');
       showMessage('error', 'No se pudo cargar el dataset', `Verifica que la API esté ejecutándose. Detalle: ${escapeHtml(err.message)}`);
+    }
+  }
+
+  function renderDatasetPanel(data) {
+    const paraderos = Array.isArray(data.paraderos) ? [...data.paraderos] : [];
+    const lineas = Array.isArray(data.lineas) ? [...data.lineas] : [];
+
+    paraderos.sort((a, b) => {
+      const sa = (a.sector || '').localeCompare(b.sector || '');
+      if (sa !== 0) return sa;
+      return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+    });
+    lineas.sort((a, b) => (a.id || '').localeCompare(b.id || '', 'es'));
+
+    if (els.paraderosCount) els.paraderosCount.textContent = String(paraderos.length);
+    if (els.lineasCount) els.lineasCount.textContent = String(lineas.length);
+    if (els.datasetPanelChip) els.datasetPanelChip.textContent = `${paraderos.length} paraderos · ${lineas.length} líneas`;
+
+    if (els.paraderosListPanel) {
+      els.paraderosListPanel.innerHTML = paraderos.map(p => `
+        <div class="dataset-item">
+          <span class="dataset-item-code">${escapeHtml(p.id || '-')}</span>
+          <div class="dataset-item-main">
+            <p class="dataset-item-title">${escapeHtml(p.nombre || 'Sin nombre')}</p>
+            <p class="dataset-item-meta">Sector ${escapeHtml(p.sector || '-')} ${p.es_frontera ? '· nodo frontera' : ''}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (els.lineasListPanel) {
+      els.lineasListPanel.innerHTML = lineas.map(l => {
+        const nStops = Array.isArray(l.paraderos) ? l.paraderos.length : 0;
+        return `
+          <div class="dataset-item dataset-item-line">
+            <span class="dataset-item-code dataset-item-code-line">${escapeHtml(l.id || '-')}</span>
+            <div class="dataset-item-main">
+              <p class="dataset-item-title">${escapeHtml(l.nombre || l.id || 'Línea')}</p>
+              <p class="dataset-item-meta">${nStops} paraderos en su recorrido base</p>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
   }
 
@@ -176,12 +276,17 @@
         icon: makeStopIcon(p.id),
         riseOnHover: true,
         keyboard: true,
+        title: `${p.id} - ${p.nombre}`,
       });
 
-      marker.bindTooltip(`${p.nombre}`, { direction: 'top', offset: [0, -8], className: 'stop-tooltip' });
+      marker.bindTooltip(markerTooltipHtml(p.id), { direction: 'top', offset: [0, -12], className: 'stop-tooltip', opacity: 1 });
       marker.bindPopup(buildPopupHtml(p));
       marker.on('click', () => onMarkerClick(p.id));
-      marker.on('popupopen', () => attachPopupActions(p.id));
+      marker.on('popupopen', () => {
+        // Refrescar contenido para que el rol (origen/destino actual) se vea actualizado.
+        marker.setPopupContent(buildPopupHtml(p));
+        attachPopupActions(p.id);
+      });
 
       marker.addTo(state.markersLayer);
       state.markerById.set(p.id, marker);
@@ -189,24 +294,55 @@
     refreshMarkerStyles();
   }
 
+  function markerTooltipHtml(stopId) {
+    const p = state.paraderosById.get(stopId) || {};
+    const role = stopId === state.selected.origen ? 'Origen' : (stopId === state.selected.destino ? 'Destino' : (isTransferStop(stopId) ? 'Transbordo' : 'Paradero'));
+    return `<span class="tt-role tt-role-${role.toLowerCase()}">${role}</span><span class="tt-id">${escapeHtml(p.id || stopId)}</span><span class="tt-name">${escapeHtml(p.nombre || '')}</span><span class="tt-sector">Sector ${escapeHtml(p.sector || '-')}</span>`;
+  }
+
   function makeStopIcon(stopId) {
+    const p = state.paraderosById.get(stopId) || {};
+    const isOrigin = stopId === state.selected.origen;
+    const isDestino = stopId === state.selected.destino;
+    const isTransfer = !isOrigin && !isDestino && isTransferStop(stopId);
+
     let cls = 'stop-marker';
-    if (stopId === state.selected.origen) cls += ' stop-marker-origin';
-    else if (stopId === state.selected.destino) cls += ' stop-marker-dest';
-    else if (isTransferStop(stopId)) cls += ' stop-marker-transfer';
+    let size = [28, 28];
+    let anchor = [14, 14];
+    let inner = `<span class="stop-pin"></span><span class="stop-label">${escapeHtml(p.id || '')}</span>`;
+
+    if (isOrigin) {
+      cls += ' stop-marker-origin';
+      size = [38, 48];
+      anchor = [19, 46];
+      inner = `<span class="stop-pin stop-pin-origin" aria-hidden="true"><span class="stop-pin-glyph">A</span></span><span class="stop-label stop-label-origin">Origen</span>`;
+    } else if (isDestino) {
+      cls += ' stop-marker-dest';
+      size = [38, 48];
+      anchor = [19, 46];
+      inner = `<span class="stop-pin stop-pin-dest" aria-hidden="true"><span class="stop-pin-glyph">B</span></span><span class="stop-label stop-label-dest">Destino</span>`;
+    } else if (isTransfer) {
+      cls += ' stop-marker-transfer';
+      size = [34, 34];
+      anchor = [17, 17];
+      inner = `<span class="stop-pin stop-pin-transfer" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M7 7h10l-3-3m3 3-3 3M17 17H7l3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="stop-label stop-label-transfer">Transbordo</span>`;
+    }
+
     return L.divIcon({
       className: cls,
-      html: '<span class="stop-marker-dot"></span>',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10],
-      popupAnchor: [0, -10],
+      html: `<div class="stop-marker-wrap">${inner}</div>`,
+      iconSize: size,
+      iconAnchor: anchor,
+      popupAnchor: [0, -anchor[1] + 8],
     });
   }
 
   function refreshMarkerStyles() {
     for (const [id, marker] of state.markerById.entries()) {
       marker.setIcon(makeStopIcon(id));
-      marker.setZIndexOffset(id === state.selected.origen || id === state.selected.destino ? 600 : (isTransferStop(id) ? 400 : 0));
+      const isMain = id === state.selected.origen || id === state.selected.destino;
+      marker.setZIndexOffset(isMain ? 900 : (isTransferStop(id) ? 500 : 120));
+      marker.setTooltipContent(markerTooltipHtml(id));
     }
   }
 
@@ -221,13 +357,15 @@
   }
 
   function buildPopupHtml(p) {
+    const role = p.id === state.selected.origen ? 'Origen actual' : (p.id === state.selected.destino ? 'Destino actual' : 'Paradero seleccionable');
     return `
       <div class="popup">
         <p class="popup-title">${escapeHtml(p.nombre || p.id)}</p>
-        <p class="popup-meta">${escapeHtml(p.id)} · Sector ${escapeHtml(p.sector || '-')} ${p.es_frontera ? '· Frontera' : ''}</p>
+        <p class="popup-meta"><span class="popup-code">${escapeHtml(p.id)}</span> · Sector ${escapeHtml(p.sector || '-')} ${p.es_frontera ? '· Nodo frontera' : ''}</p>
+        <p class="popup-role">${escapeHtml(role)}</p>
         <div class="popup-actions">
-          <button type="button" class="popup-btn popup-btn-origin" data-action="set-origen" data-id="${escapeHtml(p.id)}">Usar como origen</button>
-          <button type="button" class="popup-btn popup-btn-dest" data-action="set-destino" data-id="${escapeHtml(p.id)}">Usar como destino</button>
+          <button type="button" class="popup-btn popup-btn-origin" data-action="set-origen" data-id="${escapeHtml(p.id)}">Fijar como origen</button>
+          <button type="button" class="popup-btn popup-btn-dest" data-action="set-destino" data-id="${escapeHtml(p.id)}">Fijar como destino</button>
         </div>
       </div>
     `;
@@ -277,25 +415,18 @@
     if (!state.paraderosById.has(id)) return;
     state.selected.origen = id;
     els.origenSelect.value = id;
-    syncSelectionUI();
-    flashMarker(id);
+    syncSelectionUI({ focus: 'origen' });
+    const marker = state.markerById.get(id);
+    if (marker) marker.openPopup();
   }
 
   function setDestino(id) {
     if (!state.paraderosById.has(id)) return;
     state.selected.destino = id;
     els.destinoSelect.value = id;
-    syncSelectionUI();
-    flashMarker(id);
-  }
-
-  function flashMarker(id) {
+    syncSelectionUI({ focus: 'destino' });
     const marker = state.markerById.get(id);
-    const p = state.paraderosById.get(id);
-    if (marker && p) {
-      marker.openPopup();
-      state.map.panTo([p.lat, p.lng], { animate: true });
-    }
+    if (marker) marker.openPopup();
   }
 
   function togglePickMode(mode) {
@@ -325,7 +456,7 @@
     syncSelectionUI();
   }
 
-  function syncSelectionUI() {
+  function syncSelectionUI(options = {}) {
     // Evitar que el mismo valor quede visualmente confuso (se permite, pero se advertirá al planificar).
     refreshMarkerStyles();
     const o = state.paraderosById.get(state.selected.origen);
@@ -334,9 +465,32 @@
     const dText = d ? `${d.nombre} (${d.id})` : 'sin seleccionar';
     els.selectionSummary.innerHTML = `Origen: <strong>${escapeHtml(oText)}</strong> · Destino: <strong>${escapeHtml(dText)}</strong>`;
 
+    focusSelection(options.focus);
+
     // Si ya hay rutas calculadas y cambió la selección, avisamos suavemente en el lead.
     if (state.currentRoutes.length > 0) {
       els.resultsLead.innerHTML = 'La selección cambió. Presiona <strong>Planificar ruta</strong> para recalcular con los parámetros actuales.';
+    }
+  }
+
+  function focusSelection(focus) {
+    if (!state.map) return;
+    const o = state.paraderosById.get(state.selected.origen);
+    const d = state.paraderosById.get(state.selected.destino);
+
+    if (o && d && typeof o.lat === 'number' && typeof d.lat === 'number') {
+      if (o.id === d.id) {
+        state.map.panTo([o.lat, o.lng], { animate: true });
+        return;
+      }
+      const bounds = L.latLngBounds([[o.lat, o.lng], [d.lat, d.lng]]);
+      state.map.fitBounds(bounds.pad(0.28), { animate: true, maxZoom: 15 });
+      return;
+    }
+
+    const target = focus === 'destino' ? d : (focus === 'origen' ? o : (o || d));
+    if (target && typeof target.lat === 'number' && typeof target.lng === 'number') {
+      state.map.panTo([target.lat, target.lng], { animate: true });
     }
   }
   async function onPlanSubmit(ev) {
@@ -578,7 +732,6 @@
     }
 
     const stepsHtml = [];
-    // Paso inicial (origen)
     const first = pasos[0];
     const origenName = first.origen_nombre || getStopName(first.origen);
     stepsHtml.push(`
@@ -592,16 +745,41 @@
     `);
 
     pasos.forEach((p, i) => {
+      const prev = pasos[i - 1];
+      const next = pasos[i + 1];
       const isWalk = p.tipo === 'caminata';
       const isTransfer = !!p.es_transbordo;
       const iconClass = isWalk ? 'walk' : (isTransfer ? 'transfer' : 'bus');
       const lineLabel = isWalk ? 'Caminata' : (state.lineasById.get(p.linea_id)?.nombre || p.linea_id || 'Línea');
-      const action = isWalk
-        ? `Camina de <strong>${escapeHtml(p.origen_nombre || getStopName(p.origen))}</strong> a <strong>${escapeHtml(p.destino_nombre || getStopName(p.destino))}</strong>`
-        : `Toma <strong>${escapeHtml(lineLabel)}</strong> de <strong>${escapeHtml(p.origen_nombre || getStopName(p.origen))}</strong> a <strong>${escapeHtml(p.destino_nombre || getStopName(p.destino))}</strong>`;
+      const fromName = p.origen_nombre || getStopName(p.origen);
+      const toName = p.destino_nombre || getStopName(p.destino);
+
+      let action = '';
+      let extra = '';
+      if (isWalk) {
+        action = `Camina de <strong>${escapeHtml(fromName)}</strong> a <strong>${escapeHtml(toName)}</strong>`;
+        extra = 'Conexión peatonal estimada entre paraderos cercanos.';
+      } else if (isTransfer) {
+        const prevLine = prev ? (state.lineasById.get(prev.linea_id)?.nombre || prev.linea_id || 'la línea anterior') : 'la línea anterior';
+        action = `En <strong>${escapeHtml(fromName)}</strong>, baja de <strong>${escapeHtml(prevLine)}</strong> y haz transbordo a <strong>${escapeHtml(lineLabel)}</strong> hacia <strong>${escapeHtml(toName)}</strong>`;
+        extra = `Cambio de línea en este punto (no continúas en ${escapeHtml(prevLine)}).`;
+      } else if (i === 0) {
+        action = `En <strong>${escapeHtml(fromName)}</strong>, aborda <strong>${escapeHtml(lineLabel)}</strong> hacia <strong>${escapeHtml(toName)}</strong>`;
+        extra = next && !next.es_transbordo && next.tipo === 'bus' && next.linea_id === p.linea_id
+          ? 'Permanece en esta misma línea en el siguiente tramo.'
+          : 'Inicio del recorrido en bus.';
+      } else {
+        action = `Permanece en <strong>${escapeHtml(lineLabel)}</strong> y continúa de <strong>${escapeHtml(fromName)}</strong> a <strong>${escapeHtml(toName)}</strong>`;
+        extra = next && next.es_transbordo
+          ? `En la próxima parada deberás bajar para transbordar.`
+          : (next && next.tipo === 'bus' && next.linea_id === p.linea_id ? 'Sigues en la misma línea.' : 'Continúas en la misma línea.');
+      }
 
       const badges = [];
-      if (isTransfer) badges.push('<span class="step-badge transfer">Transbordo</span>');
+      if (isTransfer) badges.push('<span class="step-badge transfer">Bajar y hacer transbordo</span>');
+      if (!isTransfer && !isWalk && prev && prev.tipo === 'bus' && prev.linea_id === p.linea_id) {
+        badges.push('<span class="step-badge">Misma línea</span>');
+      }
       if (isWalk) badges.push('<span class="step-badge walk">Caminata estimada</span>');
 
       stepsHtml.push(`
@@ -609,20 +787,19 @@
           <div class="step-marker"><span class="step-icon ${iconClass}"></span></div>
           <div class="step-content">
             <p class="step-title">${action}</p>
-            <p class="step-meta">${escapeHtml(p.tipo === 'bus' ? 'Bus' : 'Caminata')} · ${escapeHtml(String(p.tiempo_min))} min · ${escapeHtml(String(p.distancia_km))} km</p>
+            <p class="step-meta">${escapeHtml(p.tipo === 'bus' ? 'Bus' : 'Caminata')} · ${escapeHtml(String(p.tiempo_min))} min · ${escapeHtml(String(p.distancia_km))} km${extra ? ` · ${extra}` : ''}</p>
             ${badges.join(' ')}
           </div>
         </li>
       `);
 
-      // Mostrar llegada final explícita en el último paso.
       if (i === pasos.length - 1) {
         stepsHtml.push(`
           <li class="step-item">
             <div class="step-marker"><span class="step-icon dest"></span></div>
             <div class="step-content">
               <p class="step-title">Llegada: ${escapeHtml(p.destino_nombre || getStopName(p.destino))}</p>
-              <p class="step-meta">${escapeHtml(p.destino)} · ${escapeHtml(p.destino_sector || getStopSector(p.destino) || 'Sector')}</p>
+              <p class="step-meta">${escapeHtml(p.destino)} · ${escapeHtml(p.destino_sector || getStopSector(p.destino) || 'Sector')} · Baja aquí.</p>
             </div>
           </li>
         `);

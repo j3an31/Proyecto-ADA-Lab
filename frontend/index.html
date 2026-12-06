@@ -30,9 +30,48 @@
           <p class="brand-sub">Planifica tu ruta con tiempos estimados. Sin GPS ni datos en vivo.</p>
         </div>
       </div>
-      <div class="topbar-badge" title="Datos locales del proyecto">
-        <span class="badge-pill">Dataset local</span>
-        <span class="badge-muted" id="metaBadge">Cargando...</span>
+      <div class="topbar-badge-wrap" id="metaBadgeWrap">
+        <button type="button" class="topbar-badge" id="metaBadgeBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datasetPanel" title="Ver paraderos y líneas del dataset">
+          <span class="badge-pill">Dataset local</span>
+          <span class="badge-muted" id="metaBadge">Cargando...</span>
+          <span class="badge-caret" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+
+        <div class="dataset-panel" id="datasetPanel" role="dialog" aria-label="Detalle del dataset local" aria-hidden="true">
+          <div class="dataset-panel-head">
+            <div>
+              <p class="dataset-panel-eyebrow">Cobertura simulada</p>
+              <h3 class="dataset-panel-title">Paraderos y líneas incluidas</h3>
+            </div>
+            <span class="dataset-panel-chip" id="datasetPanelChip">Dataset local</span>
+          </div>
+
+          <div class="dataset-panel-grid">
+            <section class="dataset-section">
+              <div class="dataset-section-head">
+                <h4>Paraderos</h4>
+                <span class="dataset-count" id="paraderosCount">0</span>
+              </div>
+              <p class="dataset-note">Conjunto acotado para cubrir los 4 sectores (Norte, Sur, Este y Oeste) e incluir nodos frontera/conexión. Esto permite probar recorridos y transbordos de forma controlada para el análisis algorítmico.</p>
+              <div class="dataset-list" id="paraderosListPanel" aria-label="Lista de paraderos">
+                <p class="dataset-empty">Cargando paraderos...</p>
+              </div>
+            </section>
+
+            <section class="dataset-section">
+              <div class="dataset-section-head">
+                <h4>Líneas</h4>
+                <span class="dataset-count" id="lineasCount">0</span>
+              </div>
+              <p class="dataset-note">Subconjunto seleccionado para conectar sectores y generar casos de ruta directa y con hasta <strong>K=3</strong> transbordos, con tiempos estimados diferenciados por franja horaria (hora valle / hora punta).</p>
+              <div class="dataset-list dataset-list-lines" id="lineasListPanel" aria-label="Lista de líneas">
+                <p class="dataset-empty">Cargando líneas...</p>
+              </div>
+            </section>
+          </div>
+        </div>
       </div>
     </header>
 
