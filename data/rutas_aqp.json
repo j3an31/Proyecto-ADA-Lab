@@ -1,0 +1,960 @@
+{
+  "meta": {
+    "ciudad": "Arequipa",
+    "sistema": "SIT (subconjunto curado para AQP Move)",
+    "version": "fase1-v1",
+    "nota": "Tiempos y distancias son estimados para fines académicos; no usa GPS ni tráfico en vivo."
+  },
+  "sectores": [
+    {
+      "id": "Norte",
+      "nombre": "Norte",
+      "descripcion": "Zona norte (Cerro Colorado / Alto Libertad)",
+      "nodos_frontera": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "id": "Oeste",
+      "nombre": "Oeste/Centro",
+      "descripcion": "Zona centro-oeste (Centro histórico / Av. Jesús)",
+      "nodos_frontera": [
+        "P06",
+        "P10",
+        "P11"
+      ]
+    },
+    {
+      "id": "Sur",
+      "nombre": "Sur",
+      "descripcion": "Zona sur (Paucarpata / Hunter / Socabaya)",
+      "nodos_frontera": [
+        "P11",
+        "P16"
+      ]
+    },
+    {
+      "id": "Este",
+      "nombre": "Este",
+      "descripcion": "Zona este (Miraflores / Avelino Cáceres / Alto Selva Alegre)",
+      "nodos_frontera": [
+        "P16",
+        "P20",
+        "P05"
+      ]
+    }
+  ],
+  "paraderos": [
+    {
+      "id": "P01",
+      "nombre": "Terminal Cerro Colorado",
+      "sector": "Norte",
+      "lat": -16.3415,
+      "lng": -71.5608,
+      "es_frontera": false
+    },
+    {
+      "id": "P02",
+      "nombre": "Parque Industrial",
+      "sector": "Norte",
+      "lat": -16.356,
+      "lng": -71.5575,
+      "es_frontera": false
+    },
+    {
+      "id": "P03",
+      "nombre": "Av. Alto Libertad",
+      "sector": "Norte",
+      "lat": -16.3688,
+      "lng": -71.551,
+      "es_frontera": false
+    },
+    {
+      "id": "P04",
+      "nombre": "Plaza Las Américas",
+      "sector": "Norte",
+      "lat": -16.3795,
+      "lng": -71.5455,
+      "es_frontera": true
+    },
+    {
+      "id": "P05",
+      "nombre": "Puente Bolognesi Norte",
+      "sector": "Norte",
+      "lat": -16.3875,
+      "lng": -71.542,
+      "es_frontera": true
+    },
+    {
+      "id": "P06",
+      "nombre": "Cementerio General",
+      "sector": "Oeste",
+      "lat": -16.3925,
+      "lng": -71.5445,
+      "es_frontera": true
+    },
+    {
+      "id": "P07",
+      "nombre": "Av. Jesús",
+      "sector": "Oeste",
+      "lat": -16.3985,
+      "lng": -71.5365,
+      "es_frontera": false
+    },
+    {
+      "id": "P08",
+      "nombre": "Plaza de Armas",
+      "sector": "Oeste",
+      "lat": -16.3989,
+      "lng": -71.5369,
+      "es_frontera": false
+    },
+    {
+      "id": "P09",
+      "nombre": "Av. La Marina",
+      "sector": "Oeste",
+      "lat": -16.4055,
+      "lng": -71.543,
+      "es_frontera": false
+    },
+    {
+      "id": "P10",
+      "nombre": "Tingo",
+      "sector": "Oeste",
+      "lat": -16.415,
+      "lng": -71.5475,
+      "es_frontera": true
+    },
+    {
+      "id": "P11",
+      "nombre": "Av. Parra",
+      "sector": "Oeste",
+      "lat": -16.4105,
+      "lng": -71.532,
+      "es_frontera": true
+    },
+    {
+      "id": "P12",
+      "nombre": "Paucarpata Plaza",
+      "sector": "Sur",
+      "lat": -16.4315,
+      "lng": -71.5095,
+      "es_frontera": false
+    },
+    {
+      "id": "P13",
+      "nombre": "Hunter Centro",
+      "sector": "Sur",
+      "lat": -16.4405,
+      "lng": -71.5535,
+      "es_frontera": false
+    },
+    {
+      "id": "P14",
+      "nombre": "Socabaya Plaza",
+      "sector": "Sur",
+      "lat": -16.455,
+      "lng": -71.5285,
+      "es_frontera": false
+    },
+    {
+      "id": "P15",
+      "nombre": "Terminal Terrestre",
+      "sector": "Sur",
+      "lat": -16.424,
+      "lng": -71.545,
+      "es_frontera": false
+    },
+    {
+      "id": "P16",
+      "nombre": "Lima / Villalba (frontera sur-este)",
+      "sector": "Sur",
+      "lat": -16.4185,
+      "lng": -71.5225,
+      "es_frontera": true
+    },
+    {
+      "id": "P17",
+      "nombre": "Miraflores Plaza",
+      "sector": "Este",
+      "lat": -16.3945,
+      "lng": -71.519,
+      "es_frontera": true
+    },
+    {
+      "id": "P18",
+      "nombre": "Av. Avelino Cáceres",
+      "sector": "Este",
+      "lat": -16.4045,
+      "lng": -71.5125,
+      "es_frontera": false
+    },
+    {
+      "id": "P19",
+      "nombre": "Mercado Mayorista",
+      "sector": "Este",
+      "lat": -16.412,
+      "lng": -71.5045,
+      "es_frontera": false
+    },
+    {
+      "id": "P20",
+      "nombre": "Alto Selva Alegre",
+      "sector": "Este",
+      "lat": -16.3825,
+      "lng": -71.5235,
+      "es_frontera": true
+    }
+  ],
+  "lineas": [
+    {
+      "id": "L_C10",
+      "nombre": "C-10 Cerro Colorado - Centro",
+      "tipo": "SIT",
+      "paraderos": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08"
+      ]
+    },
+    {
+      "id": "L_C3",
+      "nombre": "C-3 Paucarpata - Centro",
+      "tipo": "SIT",
+      "paraderos": [
+        "P12",
+        "P16",
+        "P11",
+        "P08",
+        "P09",
+        "P10",
+        "P15"
+      ]
+    },
+    {
+      "id": "L_C7",
+      "nombre": "C-7 Miraflores - Centro",
+      "tipo": "SIT",
+      "paraderos": [
+        "P19",
+        "P18",
+        "P17",
+        "P11",
+        "P08",
+        "P07",
+        "P06"
+      ]
+    },
+    {
+      "id": "L_C4",
+      "nombre": "C-4 Norte - Este",
+      "tipo": "SIT",
+      "paraderos": [
+        "P01",
+        "P03",
+        "P04",
+        "P20",
+        "P17",
+        "P18",
+        "P19"
+      ]
+    },
+    {
+      "id": "L_C2",
+      "nombre": "C-2 Sur - Este",
+      "tipo": "SIT",
+      "paraderos": [
+        "P14",
+        "P12",
+        "P16",
+        "P17",
+        "P20",
+        "P05"
+      ]
+    },
+    {
+      "id": "L_C5",
+      "nombre": "C-5 Hunter - Socabaya (alimentador sur)",
+      "tipo": "SIT",
+      "paraderos": [
+        "P13",
+        "P14"
+      ]
+    }
+  ],
+  "tramos": [
+    {
+      "origen": "P01",
+      "destino": "P02",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P02",
+      "destino": "P03",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P03",
+      "destino": "P04",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.4,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P04",
+      "destino": "P05",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 1.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P05",
+      "destino": "P06",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 0.9,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P06",
+      "destino": "P07",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.5,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P07",
+      "destino": "P08",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P08",
+      "destino": "P07",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P07",
+      "destino": "P06",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.5,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P06",
+      "destino": "P05",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 0.9,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P05",
+      "destino": "P04",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 1.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P04",
+      "destino": "P03",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.4,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P03",
+      "destino": "P02",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P02",
+      "destino": "P01",
+      "linea_id": "L_C10",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P12",
+      "destino": "P16",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 11,
+      "distancia_km": 2.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P16",
+      "destino": "P11",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P11",
+      "destino": "P08",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P08",
+      "destino": "P09",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P09",
+      "destino": "P10",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P10",
+      "destino": "P15",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P15",
+      "destino": "P10",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P10",
+      "destino": "P09",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P09",
+      "destino": "P08",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P08",
+      "destino": "P11",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P11",
+      "destino": "P16",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P16",
+      "destino": "P12",
+      "linea_id": "L_C3",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 11,
+      "distancia_km": 2.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P19",
+      "destino": "P18",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P18",
+      "destino": "P17",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P11",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P11",
+      "destino": "P08",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P08",
+      "destino": "P07",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P07",
+      "destino": "P06",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.5,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P06",
+      "destino": "P07",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.5,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P07",
+      "destino": "P08",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 3,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P08",
+      "destino": "P11",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P11",
+      "destino": "P17",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P18",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P18",
+      "destino": "P19",
+      "linea_id": "L_C7",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P01",
+      "destino": "P03",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 9,
+      "tiempo_punta_min": 15,
+      "distancia_km": 3.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P03",
+      "destino": "P04",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.4,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P04",
+      "destino": "P20",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P20",
+      "destino": "P17",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P18",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P18",
+      "destino": "P19",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P19",
+      "destino": "P18",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.6,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P18",
+      "destino": "P17",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 8,
+      "distancia_km": 1.3,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P20",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P20",
+      "destino": "P04",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.0,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P04",
+      "destino": "P03",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 7,
+      "distancia_km": 1.4,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P03",
+      "destino": "P01",
+      "linea_id": "L_C4",
+      "tiempo_valle_min": 9,
+      "tiempo_punta_min": 15,
+      "distancia_km": 3.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P14",
+      "destino": "P12",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 7,
+      "tiempo_punta_min": 12,
+      "distancia_km": 2.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P12",
+      "destino": "P16",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 11,
+      "distancia_km": 2.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P16",
+      "destino": "P17",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P20",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P20",
+      "destino": "P05",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P05",
+      "destino": "P20",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 10,
+      "distancia_km": 2.1,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P20",
+      "destino": "P17",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.7,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P17",
+      "destino": "P16",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 5,
+      "tiempo_punta_min": 9,
+      "distancia_km": 1.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P16",
+      "destino": "P12",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 11,
+      "distancia_km": 2.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P12",
+      "destino": "P14",
+      "linea_id": "L_C2",
+      "tiempo_valle_min": 7,
+      "tiempo_punta_min": 12,
+      "distancia_km": 2.8,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P05",
+      "destino": "P06",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.45,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P06",
+      "destino": "P05",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 6,
+      "tiempo_punta_min": 6,
+      "distancia_km": 0.45,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P10",
+      "destino": "P15",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 8,
+      "tiempo_punta_min": 8,
+      "distancia_km": 0.6,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P15",
+      "destino": "P10",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 8,
+      "tiempo_punta_min": 8,
+      "distancia_km": 0.6,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P11",
+      "destino": "P16",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 10,
+      "tiempo_punta_min": 10,
+      "distancia_km": 0.75,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P16",
+      "destino": "P11",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 10,
+      "tiempo_punta_min": 10,
+      "distancia_km": 0.75,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P07",
+      "destino": "P08",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 4,
+      "distancia_km": 0.3,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P08",
+      "destino": "P07",
+      "linea_id": "CAMINATA",
+      "tiempo_valle_min": 4,
+      "tiempo_punta_min": 4,
+      "distancia_km": 0.3,
+      "tipo": "caminata"
+    },
+    {
+      "origen": "P13",
+      "destino": "P14",
+      "linea_id": "L_C5",
+      "tiempo_valle_min": 8,
+      "tiempo_punta_min": 13,
+      "distancia_km": 3.2,
+      "tipo": "bus"
+    },
+    {
+      "origen": "P14",
+      "destino": "P13",
+      "linea_id": "L_C5",
+      "tiempo_valle_min": 8,
+      "tiempo_punta_min": 13,
+      "distancia_km": 3.2,
+      "tipo": "bus"
+    }
+  ],
+  "configuracion": {
+    "franjas_horarias": {
+      "hora_valle": {
+        "descripcion": "Horas de baja demanda",
+        "multiplicador_tiempo": 1.0,
+        "penalizacion_transbordo_min": 4,
+        "penalizacion_espera_min": 3
+      },
+      "hora_punta": {
+        "descripcion": "Horas de alta demanda",
+        "multiplicador_tiempo": 1.0,
+        "penalizacion_transbordo_min": 8,
+        "penalizacion_espera_min": 6
+      }
+    },
+    "caminata": {
+      "velocidad_kmh": 4.5,
+      "distancia_max_m": 800,
+      "tiempo_max_min": 12,
+      "nota": "La caminata se modela como aristas tipo 'caminata' con tiempos estimados fijos."
+    },
+    "transbordos": {
+      "maximo_permitido": 3,
+      "valor_por_defecto": 2,
+      "nota": "El usuario puede elegir K entre 0 y 3; rutas válidas deben tener <= K transbordos."
+    },
+    "criterios_ordenamiento": [
+      {
+        "id": "tiempo_total",
+        "descripcion": "Menor tiempo total estimado (incluye espera/transbordo/caminata)"
+      },
+      {
+        "id": "menos_transbordos",
+        "descripcion": "Menor número de transbordos (desempate por tiempo)"
+      }
+    ]
+  }
+}
